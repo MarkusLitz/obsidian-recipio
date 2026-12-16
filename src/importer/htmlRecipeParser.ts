@@ -33,15 +33,28 @@ const NAMED_HTML_ENTITIES: Record<string, string> = {
 
 export function decodeHtmlEntities(str: string): string {
 	return str
-		.replace(/&#(\d+);/g, (_m, dec) => {
+		.replace(/&#(\d+);/g, (_m: string, dec: string) => {
 			const code = Number.parseInt(dec, 10);
 			return Number.isFinite(code) ? String.fromCodePoint(code) : _m;
 		})
-		.replace(/&#x([0-9a-fA-F]+);/g, (_m, hex) => {
+		.replace(/&#x([0-9a-fA-F]+);/g, (_m: string, hex: string) => {
 			const code = Number.parseInt(hex, 16);
 			return Number.isFinite(code) ? String.fromCodePoint(code) : _m;
 		})
-		.replace(/&([a-zA-Z0-9]+);/g, (m, name) => NAMED_HTML_ENTITIES[name] ?? m);
+		.replace(/&([a-zA-Z0-9]+);/g, (m: string, name: string) =>
+			Object.prototype.hasOwnProperty.call(NAMED_HTML_ENTITIES, name)
+				? NAMED_HTML_ENTITIES[name]
+				: m
+		);
+}
+
+function stripControlChars(input: string): string {
+	let out = "";
+	for (let i = 0; i < input.length; i++) {
+		const code = input.charCodeAt(i);
+		out += code <= 0x1f ? " " : input[i];
+	}
+	return out;
 }
 
 function stripTags(html: string): string {
@@ -409,7 +422,7 @@ export function extractRecipeFromHtml(
 		} catch {
 			// Sanitize literal control characters inside JSON strings on malformed sites
 			try {
-				parsed = JSON.parse(rawJson.replace(/[\u0000-\u001F]+/g, " "));
+				parsed = JSON.parse(stripControlChars(rawJson));
 			} catch {
 				continue;
 			}

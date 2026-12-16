@@ -178,7 +178,7 @@ export function parseServingsHeading(headingText: string): {
 	const cleaned = headingText.replace(/^#{1,3}\s+/, "").trim();
 	const strippedPrefix = cleaned
 		.replace(/^(?:Zutaten|Ingredients)\s*(?:für|for)?\s*/i, "")
-		.replace(/^[:\-]\s*/, "")
+		.replace(/^[:-]\s*/, "")
 		.trim();
 
 	if (!strippedPrefix) {

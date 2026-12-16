@@ -169,7 +169,7 @@ export class RecipeIndex {
 		try {
 			const content = await this.app.vault.cachedRead(file);
 			const cache = this.app.metadataCache.getFileCache(file);
-			const fm = cache?.frontmatter as Record<string, unknown> | undefined;
+			const fm = cache?.frontmatter;
 			return parseRecipeMarkdown(file.path, file.basename, content, fm, {
 				ctime: file.stat.ctime,
 				mtime: file.stat.mtime,

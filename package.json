@@ -1,7 +1,7 @@
 {
 	"name": "obsidian-recipio",
-	"version": "0.1.0",
-	"description": "Visual cookbook, live portion scaling, local URL recipe importer, and shopping list integration for Markdown recipes in Obsidian.",
+	"version": "0.1.1",
+	"description": "Visual cookbook, live portion scaling, local URL recipe importer, and shopping list integration for Markdown recipes.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
@@ -29,7 +29,6 @@
 	"license": "MIT",
 	"devDependencies": {
 		"@types/node": "^20.11.0",
-		"builtin-modules": "^3.3.0",
 		"esbuild": "0.21.5",
 		"obsidian": "1.7.2",
 		"tslib": "2.6.2",

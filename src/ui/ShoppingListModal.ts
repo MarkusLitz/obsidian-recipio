@@ -51,7 +51,11 @@ export class ShoppingListModal extends Modal {
 		this.targetSection = settings.defaultShoppingSection.trim();
 	}
 
-	async onOpen(): Promise<void> {
+	onOpen(): void {
+		void this.renderAsync();
+	}
+
+	private async renderAsync(): Promise<void> {
 		const { contentEl, modalEl } = this;
 		contentEl.empty();
 		modalEl.addClass("rcp-modal", "rcp-shopping-modal");

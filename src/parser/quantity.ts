@@ -120,10 +120,6 @@ const ADJECTIVE_ONLY_UNITS = new Set([
 	"small",
 ]);
 
-function escapeRegex(value: string): string {
-	return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function parseSingleNumber(token: string): number | null {
 	let s = token.trim();
 	if (!s) return null;

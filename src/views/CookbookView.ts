@@ -773,11 +773,8 @@ export class CookbookView extends ItemView {
 							: t(locale, "ratingStarTooltip", { n: star }),
 				},
 			});
-			starBtn.addEventListener("click", async () => {
-				const file = this.app.vault.getAbstractFileByPath(recipe.filePath);
-				if (!(file instanceof TFile)) return;
-				const nextRating = recipe.rating === star ? null : star;
-				await setRecipeRating(this.app, file, nextRating);
+			starBtn.addEventListener("click", () => {
+				void this.handleSetRating(recipe, star);
 			});
 		}
 
@@ -1089,6 +1086,13 @@ export class CookbookView extends ItemView {
 				this.markdownComponent
 			);
 		}
+	}
+
+	private async handleSetRating(recipe: RecipeRecord, star: number): Promise<void> {
+		const file = this.app.vault.getAbstractFileByPath(recipe.filePath);
+		if (!(file instanceof TFile)) return;
+		const nextRating = recipe.rating === star ? null : star;
+		await setRecipeRating(this.app, file, nextRating);
 	}
 
 	private addMetaPill(parent: HTMLElement, iconName: string, text: string): void {

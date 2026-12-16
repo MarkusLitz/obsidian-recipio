@@ -1,9 +1,9 @@
 /* Recipio — Visual Cookbook & Recipe Manager for Obsidian */
 
-.workspace-leaf-content[data-type="recipio-cookbook-view"] .view-content.rcp-root,
+.workspace-leaf-content[data-type="recipio-cookbook-view"] > .view-content.rcp-root,
 .rcp-root {
 	height: 100%;
-	padding: 0 !important;
+	padding: 0;
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
@@ -169,15 +169,16 @@
 	height: 15px;
 }
 
+.workspace-leaf-content[data-type="recipio-cookbook-view"] .rcp-root .rcp-search-wrap input[type="text"].rcp-search-input,
 .rcp-root .rcp-search-wrap input.rcp-search-input {
 	flex: 1 1 auto;
 	min-width: 0;
 	width: 100%;
 	height: auto;
-	padding: 7px 0 !important;
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
+	padding: 7px 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
 	color: var(--text-normal);
 	font-size: var(--font-ui-small);
 }
