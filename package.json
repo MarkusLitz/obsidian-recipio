@@ -1,0 +1,38 @@
+{
+	"name": "obsidian-recipio",
+	"version": "0.1.0",
+	"description": "Visual cookbook, live portion scaling, local URL recipe importer, and shopping list integration for Markdown recipes in Obsidian.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test": "node --test test/*.test.mjs",
+		"version": "node version-bump.mjs && git add manifest.json versions.json"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/MarkusLitz/obsidian-recipio.git"
+	},
+	"homepage": "https://github.com/MarkusLitz/obsidian-recipio#readme",
+	"bugs": {
+		"url": "https://github.com/MarkusLitz/obsidian-recipio/issues"
+	},
+	"keywords": [
+		"obsidian",
+		"obsidian-plugin",
+		"recipes",
+		"cookbook",
+		"shopping-list",
+		"scaling"
+	],
+	"author": "Markus Litz",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.11.0",
+		"builtin-modules": "^3.3.0",
+		"esbuild": "0.21.5",
+		"obsidian": "1.7.2",
+		"tslib": "2.6.2",
+		"typescript": "5.4.5"
+	}
+}

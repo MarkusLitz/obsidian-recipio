@@ -1,0 +1,396 @@
+import * as obsidian from "obsidian";
+import { ResolvedLocale, UILanguage } from "./types";
+
+const STRINGS = {
+	de: {
+		pluginName: "Recipio",
+		ribbonTooltip: "Recipio Kochbuch öffnen",
+		cmdOpenCookbook: "Kochbuch öffnen",
+		cmdOpenActiveRecipe: "Aktuelle Notiz im Kochbuch öffnen",
+		cmdImportUrl: "Rezept von URL importieren",
+		cmdCreateRecipe: "Neues Rezept anlegen",
+		cmdAddToShoppingList: "Zutaten zur Einkaufsliste hinzufügen",
+		fileMenuOpenInRecipio: "In Recipio öffnen",
+
+		// Overview
+		cookbookTitle: "Kochbuch",
+		recipeCountSingle: "1 Rezept",
+		recipeCountPlural: "{count} Rezepte",
+		searchPlaceholder: "Rezepte, Zutaten oder Tags suchen…",
+		clearSearch: "Suche leeren",
+		layoutGrid: "Kartenansicht",
+		layoutList: "Listenansicht",
+		btnImportUrl: "URL importieren",
+		btnNewRecipe: "Neues Rezept",
+
+		// Filters & Sort
+		filterAll: "Alle",
+		filterFavorites: "Favoriten",
+		filterUnder30: "≤ 30 Min.",
+		filterUnder60: "≤ 60 Min.",
+		filterRatingAll: "Bewertung: Alle",
+		filterRating3: "3+ Sterne",
+		filterRating4: "4+ Sterne",
+		filterRating5: "5 Sterne",
+		resetFilters: "Filter zurücksetzen",
+		sortTitleAsc: "Titel (A–Z)",
+		sortTitleDesc: "Titel (Z–A)",
+		sortTimeAsc: "Dauer (kürzeste zuerst)",
+		sortRatingDesc: "Bewertung (beste zuerst)",
+		sortModifiedDesc: "Zuletzt geändert",
+
+		// Cards & Empty States
+		variantsBadge: "{count} Varianten",
+		minutesShort: "{min} Min.",
+		servingsShort: "{count} {unit}",
+		favoriteToggleAdd: "Als Favorit markieren",
+		favoriteToggleRemove: "Aus Favoriten entfernen",
+		emptyVaultTitle: "Noch keine Rezepte gefunden",
+		emptyVaultDesc:
+			"Lege neue Rezepte im Ordner „{folder}“ ab oder importiere ein Rezept direkt über eine URL.",
+		emptyFilterTitle: "Keine passenden Rezepte",
+		emptyFilterDesc: "Für die aktuellen Such- oder Filterkriterien gibt es keine Treffer.",
+
+		// Detail View
+		backToCookbook: "Zurück",
+		openAsMarkdown: "Als Markdown öffnen",
+		addToShoppingList: "Auf Einkaufsliste",
+		prepTimeLabel: "Arbeitszeit",
+		cookTimeLabel: "Koch-/Backzeit",
+		totalTimeLabel: "Gesamtzeit",
+		sourceLabel: "Quelle",
+		ingredientsHeading: "Zutaten",
+		instructionsHeading: "Zubereitung",
+		portionsLabel: "Portionen",
+		decreaseServings: "Portionen verringern",
+		increaseServings: "Portionen erhöhen",
+		resetServings: "Zurücksetzen",
+		scaledFactorBadge: "×{factor}",
+		optionalBadge: "optional",
+		ratingStarTooltip: "{n} von 5 Sternen",
+		ratingClearTooltip: "Bewertung entfernen",
+		unstructuredNotice: "Diese Notiz nutzt kein klassisches Zutaten-/Zubereitungs-Schema.",
+
+		// Importer & Editor Modal
+		modalImportTitle: "Rezept von URL importieren",
+		modalCreateTitle: "Neues Rezept anlegen",
+		urlFieldLabel: "Rezept-URL",
+		urlFieldPlaceholder: "https://www.chefkoch.de/rezepte/...",
+		btnFetchRecipe: "Laden",
+		fetchingRecipe: "Lade Rezept…",
+		fetchSuccessNotice: "Rezeptdaten wurden geladen. Bitte prüfe die Vorschau.",
+		fetchPartialNotice:
+			"Keine vollständigen Rezept-Metadaten gefunden – Titel wurde übernommen, Details bitte ergänzen.",
+		fetchErrorPrefix: "Import fehlgeschlagen: {error}",
+		invalidUrlError: "Bitte eine gültige http:// oder https:// URL eingeben.",
+		fieldTitle: "Titel",
+		fieldTitlePlaceholder: "z. B. Cremige Tomatensuppe",
+		fieldSourceUrl: "Quell-URL (optional)",
+		fieldServings: "Portionen",
+		fieldServingsUnit: "Einheit",
+		fieldServingsUnitDefault: "Portionen",
+		fieldPrepTime: "Arbeitszeit (Min.)",
+		fieldCookTime: "Koch-/Backzeit (Min.)",
+		fieldTotalTime: "Gesamtzeit (Min.)",
+		fieldTags: "Tags (kommagetrennt)",
+		fieldTagsPlaceholder: "Rezepte, Suppen",
+		fieldImageUrl: "Titelbild-URL (optional)",
+		fieldDownloadImage: "Titelbild lokal im Vault speichern",
+		fieldIngredients: "Zutaten (eine pro Zeile, z. B. „200 g | Mehl“ oder „200 g Mehl“, „### Gruppe“ für Untergruppen)",
+		fieldIngredientsPlaceholder: "200 g | Mehl\n2 | Eier\n150 ml | Milch",
+		fieldInstructions: "Zubereitung",
+		fieldInstructionsPlaceholder: "Schritt für Schritt beschreiben…",
+		btnSaveRecipe: "Rezept speichern",
+		btnCancel: "Abbrechen",
+		titleRequiredError: "Bitte gib einen Rezepttitel ein.",
+		recipeSavedNotice: "Rezept „{title}“ wurde gespeichert.",
+		recipeSaveError: "Rezept konnte nicht gespeichert werden: {error}",
+
+		// Shopping List Modal
+		shoppingModalTitle: "Zur Einkaufsliste hinzufügen",
+		shoppingSectionLabel: "Ziel-Abschnitt",
+		shoppingSectionDefault: "Standard (oben)",
+		shoppingSelectAll: "Alle",
+		shoppingSelectNone: "Keine",
+		shoppingBadgePantry: "Vorrat",
+		shoppingBadgeOnList: "Bereits auf Liste",
+		shoppingEmptyIngredients: "Keine Zutaten in dieser Variante gefunden.",
+		shoppingConfirmBtn: "{count} Zutaten hinzufügen",
+		shoppingNothingSelected: "Keine Zutaten ausgewählt.",
+		shoppingAddedNotice: "{count} Zutat(en) zu „{path}“ hinzugefügt.",
+		shoppingWriteError: "Fehler beim Schreiben der Einkaufsliste: {error}",
+
+		// Generated Markdown Headings
+		genIngredientsWord: "Zutaten",
+		genIngredientsFor: "Zutaten für {servings} {unit}",
+		genTableColQty: "Menge",
+		genTableColName: "Zutat",
+		genInstructionsHeading: "Zubereitung",
+		genPrepTime: "Arbeitszeit ca. {min} Minuten",
+		genCookTime: "Koch-/Backzeit ca. {min} Minuten",
+		genTotalTime: "Gesamtzeit ca. {min} Minuten",
+
+		// Settings
+		settingsGeneralHeading: "Allgemein & Kochbuch",
+		settingLanguageName: "Sprache",
+		settingLanguageDesc: "Sprache der Recipio-Oberfläche.",
+		languageAuto: "Automatisch (Obsidian)",
+		languageDe: "Deutsch",
+		languageEn: "English",
+		settingDiscoveryName: "Rezept-Erkennung",
+		settingDiscoveryDesc: "Bestimmt, welche Markdown-Notizen im Kochbuch erscheinen.",
+		discoveryFolder: "Nach Ordner",
+		discoveryTag: "Nach Tag",
+		discoveryBoth: "Ordner oder Tag",
+		settingFolderName: "Rezepte-Ordner",
+		settingFolderDesc: "Vault-Ordner für Rezepte (z. B. „Rezepte“).",
+		settingTagName: "Rezept-Tag",
+		settingTagDesc: "Tag zur Erkennung von Rezepten (ohne #).",
+		settingLayoutName: "Standard-Ansicht",
+		settingLayoutDesc: "Voreingestelltes Layout in der Kochbuch-Übersicht.",
+		settingSortName: "Standard-Sortierung",
+		settingSortDesc: "Sortierung der Rezepte beim Öffnen des Kochbuchs.",
+		settingCardClickName: "Klick auf Rezeptkarte",
+		settingCardClickDesc: "Aktion bei einfachem Klick auf eine Karte.",
+		cardClickDetail: "Rezept-Detailansicht öffnen",
+		cardClickMarkdown: "Markdown-Notiz direkt öffnen",
+
+		settingsImporterHeading: "Optionales Modul: Rezept-Import & Anlage",
+		settingEnableImporterName: "Import & Anlage aktivieren",
+		settingEnableImporterDesc: "Zeigt Buttons & Befehle für Web-URL-Import und neue Rezepte.",
+		settingDownloadImagesName: "Titelbilder lokal speichern",
+		settingDownloadImagesDesc: "Lädt importierte Rezeptbilder in den lokalen Attachments-Ordner.",
+		settingImageTemplateName: "Bildordner-Vorlage",
+		settingImageTemplateDesc: "Unterstützt {recipeFolder} und {title}.",
+		settingIngredientFormatName: "Zutaten-Format beim Speichern",
+		settingIngredientFormatDesc: "Markdown-Format für neu angelegte und importierte Rezepte.",
+		formatTable: "Markdown-Tabelle (| Menge | Zutat |)",
+		formatList: "Aufzählungsliste (- Menge Zutat)",
+		settingDefaultServingsName: "Standard-Portionen",
+		settingDefaultServingsDesc: "Vorgegebene Portionszahl im „Neues Rezept“-Formular.",
+
+		settingsShoppingHeading: "Optionales Modul: Einkaufsliste",
+		settingEnableShoppingName: "Einkaufslisten-Integration aktivieren",
+		settingEnableShoppingDesc: "Aktiviert die Übergabe skalierter Zutaten an deine Einkaufslisten-Notiz.",
+		settingShoppingPathName: "Pfad zur Einkaufsliste",
+		settingShoppingPathDesc: "Vault-Pfad der Markdown-Einkaufsliste (z. B. „Einkaufen.md“).",
+		settingShoppingSectionName: "Standard-Abschnitt",
+		settingShoppingSectionDesc: "Leer lassen für den oberen Standard-Bereich oder eine # Überschrift angeben.",
+		settingPantryName: "Grundvorräte (Standard abgewählt)",
+		settingPantryDesc: "Kommagetrennte Zutaten, die im Dialog vorab abgewählt werden.",
+		settingDeduplicateName: "Bereits offene Einträge erkennen",
+		settingDeduplicateDesc: "Wählt Zutaten vorab ab, die bereits als offene Checkbox (- [ ]) auf der Liste stehen.",
+	},
+	en: {
+		pluginName: "Recipio",
+		ribbonTooltip: "Open Recipio Cookbook",
+		cmdOpenCookbook: "Open cookbook",
+		cmdOpenActiveRecipe: "Open current note in cookbook",
+		cmdImportUrl: "Import recipe from URL",
+		cmdCreateRecipe: "Create new recipe",
+		cmdAddToShoppingList: "Add ingredients to shopping list",
+		fileMenuOpenInRecipio: "Open in Recipio",
+
+		cookbookTitle: "Cookbook",
+		recipeCountSingle: "1 recipe",
+		recipeCountPlural: "{count} recipes",
+		searchPlaceholder: "Search recipes, ingredients, or tags…",
+		clearSearch: "Clear search",
+		layoutGrid: "Grid view",
+		layoutList: "List view",
+		btnImportUrl: "Import URL",
+		btnNewRecipe: "New recipe",
+
+		filterAll: "All",
+		filterFavorites: "Favorites",
+		filterUnder30: "≤ 30 min",
+		filterUnder60: "≤ 60 min",
+		filterRatingAll: "Rating: All",
+		filterRating3: "3+ stars",
+		filterRating4: "4+ stars",
+		filterRating5: "5 stars",
+		resetFilters: "Reset filters",
+		sortTitleAsc: "Title (A–Z)",
+		sortTitleDesc: "Title (Z–A)",
+		sortTimeAsc: "Time (shortest first)",
+		sortRatingDesc: "Rating (highest first)",
+		sortModifiedDesc: "Recently modified",
+
+		variantsBadge: "{count} variants",
+		minutesShort: "{min} min",
+		servingsShort: "{count} {unit}",
+		favoriteToggleAdd: "Mark as favorite",
+		favoriteToggleRemove: "Remove from favorites",
+		emptyVaultTitle: "No recipes found yet",
+		emptyVaultDesc:
+			"Place recipe notes in “{folder}” or import a recipe directly from a web URL.",
+		emptyFilterTitle: "No matching recipes",
+		emptyFilterDesc: "No recipes match your current search or filter settings.",
+
+		backToCookbook: "Back",
+		openAsMarkdown: "Open Markdown",
+		addToShoppingList: "Add to shopping list",
+		prepTimeLabel: "Prep time",
+		cookTimeLabel: "Cook time",
+		totalTimeLabel: "Total time",
+		sourceLabel: "Source",
+		ingredientsHeading: "Ingredients",
+		instructionsHeading: "Instructions",
+		portionsLabel: "Servings",
+		decreaseServings: "Decrease servings",
+		increaseServings: "Increase servings",
+		resetServings: "Reset",
+		scaledFactorBadge: "×{factor}",
+		optionalBadge: "optional",
+		ratingStarTooltip: "{n} out of 5 stars",
+		ratingClearTooltip: "Clear rating",
+		unstructuredNotice: "This note does not use a structured ingredients/instructions layout.",
+
+		modalImportTitle: "Import recipe from URL",
+		modalCreateTitle: "Create new recipe",
+		urlFieldLabel: "Recipe URL",
+		urlFieldPlaceholder: "https://example.com/recipes/...",
+		btnFetchRecipe: "Fetch",
+		fetchingRecipe: "Fetching recipe…",
+		fetchSuccessNotice: "Recipe loaded. Review and edit before saving.",
+		fetchPartialNotice:
+			"No full recipe metadata found — title was extracted, please fill in remaining fields.",
+		fetchErrorPrefix: "Import failed: {error}",
+		invalidUrlError: "Please enter a valid http:// or https:// URL.",
+		fieldTitle: "Title",
+		fieldTitlePlaceholder: "e.g. Creamy Tomato Soup",
+		fieldSourceUrl: "Source URL (optional)",
+		fieldServings: "Servings",
+		fieldServingsUnit: "Unit",
+		fieldServingsUnitDefault: "servings",
+		fieldPrepTime: "Prep time (min)",
+		fieldCookTime: "Cook time (min)",
+		fieldTotalTime: "Total time (min)",
+		fieldTags: "Tags (comma-separated)",
+		fieldTagsPlaceholder: "Recipes, Soup",
+		fieldImageUrl: "Cover image URL (optional)",
+		fieldDownloadImage: "Download cover image locally into vault",
+		fieldIngredients: "Ingredients (one per line, e.g. “200 g | Flour” or “200 g Flour”, “### Group” for subgroups)",
+		fieldIngredientsPlaceholder: "200 g | Flour\n2 | Eggs\n150 ml | Milk",
+		fieldInstructions: "Instructions",
+		fieldInstructionsPlaceholder: "Describe preparation steps…",
+		btnSaveRecipe: "Save recipe",
+		btnCancel: "Cancel",
+		titleRequiredError: "Please enter a recipe title.",
+		recipeSavedNotice: "Recipe “{title}” saved.",
+		recipeSaveError: "Could not save recipe: {error}",
+
+		shoppingModalTitle: "Add to shopping list",
+		shoppingSectionLabel: "Target section",
+		shoppingSectionDefault: "Default (top)",
+		shoppingSelectAll: "All",
+		shoppingSelectNone: "None",
+		shoppingBadgePantry: "Pantry",
+		shoppingBadgeOnList: "Already on list",
+		shoppingEmptyIngredients: "No ingredients found in this variant.",
+		shoppingConfirmBtn: "Add {count} items",
+		shoppingNothingSelected: "No items selected.",
+		shoppingAddedNotice: "Added {count} item(s) to “{path}”.",
+		shoppingWriteError: "Failed to update shopping list: {error}",
+
+		genIngredientsWord: "Ingredients",
+		genIngredientsFor: "Ingredients for {servings} {unit}",
+		genTableColQty: "Amount",
+		genTableColName: "Ingredient",
+		genInstructionsHeading: "Instructions",
+		genPrepTime: "Prep time ~{min} min",
+		genCookTime: "Cook time ~{min} min",
+		genTotalTime: "Total time ~{min} min",
+
+		settingsGeneralHeading: "General & Cookbook",
+		settingLanguageName: "Language",
+		settingLanguageDesc: "Display language for the Recipio interface.",
+		languageAuto: "Automatic (Obsidian)",
+		languageDe: "Deutsch",
+		languageEn: "English",
+		settingDiscoveryName: "Recipe discovery",
+		settingDiscoveryDesc: "Choose which Markdown notes are included in the cookbook.",
+		discoveryFolder: "By folder",
+		discoveryTag: "By tag",
+		discoveryBoth: "Folder or tag",
+		settingFolderName: "Recipes folder",
+		settingFolderDesc: "Vault folder containing recipe notes (e.g. “Recipes”).",
+		settingTagName: "Recipe tag",
+		settingTagDesc: "Tag used to identify recipe notes (without #).",
+		settingLayoutName: "Default layout",
+		settingLayoutDesc: "Default view mode in the cookbook overview.",
+		settingSortName: "Default sort order",
+		settingSortDesc: "Initial sorting applied when opening the cookbook.",
+		settingCardClickName: "Recipe card click",
+		settingCardClickDesc: "Action performed when clicking a recipe card.",
+		cardClickDetail: "Open recipe detail view",
+		cardClickMarkdown: "Open Markdown note directly",
+
+		settingsImporterHeading: "Optional module: Recipe import & creation",
+		settingEnableImporterName: "Enable importer & creator",
+		settingEnableImporterDesc: "Show buttons and commands to import from URLs or create recipes.",
+		settingDownloadImagesName: "Download cover images locally",
+		settingDownloadImagesDesc: "Save imported recipe images into your local attachments folder.",
+		settingImageTemplateName: "Image folder template",
+		settingImageTemplateDesc: "Supports {recipeFolder} and {title} placeholders.",
+		settingIngredientFormatName: "Ingredient format when saving",
+		settingIngredientFormatDesc: "Markdown format used for newly created and imported recipes.",
+		formatTable: "Markdown table (| Amount | Ingredient |)",
+		formatList: "Bullet list (- Amount Ingredient)",
+		settingDefaultServingsName: "Default servings",
+		settingDefaultServingsDesc: "Default servings value in the new recipe modal.",
+
+		settingsShoppingHeading: "Optional module: Shopping list",
+		settingEnableShoppingName: "Enable shopping list integration",
+		settingEnableShoppingDesc: "Allow sending scaled ingredients to your shopping list note.",
+		settingShoppingPathName: "Shopping list file path",
+		settingShoppingPathDesc: "Vault path of your Markdown shopping list (e.g. “Shopping.md”).",
+		settingShoppingSectionName: "Default section",
+		settingShoppingSectionDesc: "Leave empty for the top default area or enter a # heading.",
+		settingPantryName: "Pantry staples (unchecked by default)",
+		settingPantryDesc: "Comma-separated ingredients pre-deselected in the shopping modal.",
+		settingDeduplicateName: "Detect open items already on list",
+		settingDeduplicateDesc: "Pre-deselect ingredients that already exist as unchecked (- [ ]) items.",
+	},
+} as const;
+
+export type StringKey = keyof typeof STRINGS.de;
+
+export function resolveLocale(setting: UILanguage): ResolvedLocale {
+	if (setting === "de" || setting === "en") {
+		return setting;
+	}
+	try {
+		const getLang = (obsidian as { getLanguage?: () => string }).getLanguage;
+		const lang = typeof getLang === "function" ? getLang() : "";
+		if (lang) {
+			return lang.toLowerCase().startsWith("de") ? "de" : "en";
+		}
+		const momentLang = (obsidian as { moment?: { locale?: () => string } }).moment?.locale?.();
+		if (momentLang) {
+			return momentLang.toLowerCase().startsWith("de") ? "de" : "en";
+		}
+		const navLang =
+			typeof navigator !== "undefined" ? navigator.language?.toLowerCase() ?? "" : "";
+		if (navLang.startsWith("de")) {
+			return "de";
+		}
+	} catch {
+		// Fallback outside Obsidian runtime
+	}
+	return "en";
+}
+
+export function t(
+	locale: ResolvedLocale,
+	key: StringKey,
+	vars?: Record<string, string | number>
+): string {
+	let str: string = STRINGS[locale]?.[key] ?? STRINGS.en[key] ?? key;
+	if (vars) {
+		for (const [k, v] of Object.entries(vars)) {
+			str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+		}
+	}
+	return str;
+}
