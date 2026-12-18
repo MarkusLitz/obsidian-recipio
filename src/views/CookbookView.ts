@@ -21,6 +21,7 @@ import { setRecipeFavorite, setRecipeRating } from "../vault/frontmatterWriter";
 import { collectFilterTags, queryRecipes } from "../vault/recipeIndex";
 import { RecipeEditorModal } from "../ui/RecipeEditorModal";
 import { ShoppingListModal } from "../ui/ShoppingListModal";
+import { shouldFocusSearchOnKeydown } from "./shortcuts";
 
 export const VIEW_TYPE_RECIPIO = "recipio-cookbook-view";
 
@@ -67,6 +68,7 @@ export class CookbookView extends ItemView {
 	private scrollerEl: HTMLElement | null = null;
 	private listBodyEl: HTMLElement | null = null;
 	private countBadgeEl: HTMLElement | null = null;
+	private searchInputEl: HTMLInputElement | null = null;
 
 	constructor(leaf: WorkspaceLeaf, plugin: RecipioPlugin) {
 		super(leaf);
@@ -103,6 +105,12 @@ export class CookbookView extends ItemView {
 		this.unsubscribeIndex = this.plugin.index.subscribe(() => {
 			this.refresh();
 		});
+		this.registerDomEvent(
+			this.contentEl.ownerDocument,
+			"keydown",
+			(ev: KeyboardEvent) => this.handleDocumentKeydown(ev),
+			{ capture: true }
+		);
 		this.render();
 	}
 
@@ -116,6 +124,46 @@ export class CookbookView extends ItemView {
 			this.searchDebounceTimer = null;
 		}
 		this.unloadMarkdownComponent();
+		this.searchInputEl = null;
+	}
+
+	private isEditableElement(target: EventTarget | null): boolean {
+		if (!(target instanceof HTMLElement)) return false;
+		const tag = target.tagName;
+		if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+			return true;
+		}
+		return target.isContentEditable;
+	}
+
+	private handleDocumentKeydown(ev: KeyboardEvent): void {
+		const doc = this.contentEl.ownerDocument;
+		const target = ev.target;
+		const isInsideOrBody =
+			target instanceof Node
+				? this.contentEl.contains(target) || target === doc.body
+				: true;
+
+		const shouldFocus = shouldFocusSearchOnKeydown({
+			key: ev.key,
+			ctrlKey: ev.ctrlKey,
+			metaKey: ev.metaKey,
+			altKey: ev.altKey,
+			mode: this.mode,
+			isActiveView: this.app.workspace.getActiveViewOfType(CookbookView) === this,
+			hasOpenModal: doc.querySelector(".modal-container") !== null,
+			isEditableTarget: this.isEditableElement(target),
+			isTargetInsideViewOrBody: isInsideOrBody,
+		});
+
+		if (!shouldFocus || !this.searchInputEl || !this.searchInputEl.isConnected) {
+			return;
+		}
+
+		ev.preventDefault();
+		ev.stopPropagation();
+		this.searchInputEl.focus();
+		this.searchInputEl.select();
 	}
 
 	openRecipeDetail(filePath: string): void {
@@ -168,6 +216,7 @@ export class CookbookView extends ItemView {
 	private render(): void {
 		const { contentEl } = this;
 		this.unloadMarkdownComponent();
+		this.searchInputEl = null;
 		contentEl.empty();
 		contentEl.addClass("rcp-root");
 
@@ -250,6 +299,7 @@ export class CookbookView extends ItemView {
 			placeholder: t(locale, "searchPlaceholder"),
 		});
 		searchInput.value = this.filter.query;
+		this.searchInputEl = searchInput;
 
 		const clearBtn = searchWrap.createEl("button", {
 			cls: `rcp-search-clear ${this.filter.query ? "" : "is-hidden"}`,

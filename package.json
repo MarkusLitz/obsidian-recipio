@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-recipio",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Visual cookbook, live portion scaling, local URL recipe importer, and shopping list integration for Markdown recipes.",
 	"main": "main.js",
 	"scripts": {

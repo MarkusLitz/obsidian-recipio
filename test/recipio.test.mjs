@@ -33,6 +33,7 @@ export * from ${JSON.stringify(path.join(projectRoot, "src/importer/htmlRecipePa
 export * from ${JSON.stringify(path.join(projectRoot, "src/importer/imageValidation.ts"))};
 export * from ${JSON.stringify(path.join(projectRoot, "src/importer/markdownGenerator.ts"))};
 export * from ${JSON.stringify(path.join(projectRoot, "src/shopping/shoppingList.ts"))};
+export * from ${JSON.stringify(path.join(projectRoot, "src/views/shortcuts.ts"))};
 export { __setMockLanguage } from "obsidian";
 `
 );
@@ -652,4 +653,40 @@ test("queryRecipes, collectFilterTags & i18n behave accurately", () => {
 	assert.equal(lib.resolveLocale("auto"), "en");
 	assert.equal(lib.resolveLocale("de"), "de");
 	assert.equal(lib.t("en", "cookbookTitle"), "Cookbook");
+});
+
+// ---------------------------------------------------------------------------
+// 7. Overview "/" Search Focus Shortcut
+// ---------------------------------------------------------------------------
+test("shouldFocusSearchOnKeydown intercepts '/' only in overview without hijacking inputs or modals", () => {
+	const base = {
+		key: "/",
+		ctrlKey: false,
+		metaKey: false,
+		altKey: false,
+		mode: "overview",
+		isActiveView: true,
+		hasOpenModal: false,
+		isEditableTarget: false,
+		isTargetInsideViewOrBody: true,
+	};
+
+	assert.equal(lib.shouldFocusSearchOnKeydown(base), true);
+	// Detail view must not capture
+	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, mode: "detail" }), false);
+	// Inactive split pane must not capture
+	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, isActiveView: false }), false);
+	// Typing "/" inside an input/textarea/search box must not hijack
+	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, isEditableTarget: true }), false);
+	// Open modal must not capture
+	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, hasOpenModal: true }), false);
+	// Focus inside sidebar outside view must not capture
+	assert.equal(
+		lib.shouldFocusSearchOnKeydown({ ...base, isTargetInsideViewOrBody: false }),
+		false
+	);
+	// Modifier combos and other keys must not capture
+	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, ctrlKey: true }), false);
+	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, metaKey: true }), false);
+	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, key: "f" }), false);
 });
