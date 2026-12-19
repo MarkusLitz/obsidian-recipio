@@ -690,3 +690,18 @@ test("shouldFocusSearchOnKeydown intercepts '/' only in overview without hijacki
 	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, metaKey: true }), false);
 	assert.equal(lib.shouldFocusSearchOnKeydown({ ...base, key: "f" }), false);
 });
+
+test("shouldAutoFocusSearch focuses overview search only on active desktop view without modal", () => {
+	const base = {
+		mode: "overview",
+		isMobile: false,
+		isActiveView: true,
+		hasOpenModal: false,
+	};
+
+	assert.equal(lib.shouldAutoFocusSearch(base), true);
+	assert.equal(lib.shouldAutoFocusSearch({ ...base, mode: "detail" }), false);
+	assert.equal(lib.shouldAutoFocusSearch({ ...base, isMobile: true }), false);
+	assert.equal(lib.shouldAutoFocusSearch({ ...base, isActiveView: false }), false);
+	assert.equal(lib.shouldAutoFocusSearch({ ...base, hasOpenModal: true }), false);
+});

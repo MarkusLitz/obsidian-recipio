@@ -83,7 +83,9 @@ export default class RecipioPlugin extends Plugin {
 			});
 		}
 		await this.app.workspace.revealLeaf(leaf);
-		return leaf.view as CookbookView;
+		const view = leaf.view as CookbookView;
+		view.scheduleFocusSearch();
+		return view;
 	}
 
 	async openFileInCookbook(file: TFile): Promise<void> {

@@ -2,6 +2,7 @@ import {
 	Component,
 	ItemView,
 	MarkdownRenderer,
+	Platform,
 	TFile,
 	WorkspaceLeaf,
 	setIcon,
@@ -21,7 +22,7 @@ import { setRecipeFavorite, setRecipeRating } from "../vault/frontmatterWriter";
 import { collectFilterTags, queryRecipes } from "../vault/recipeIndex";
 import { RecipeEditorModal } from "../ui/RecipeEditorModal";
 import { ShoppingListModal } from "../ui/ShoppingListModal";
-import { shouldFocusSearchOnKeydown } from "./shortcuts";
+import { shouldAutoFocusSearch, shouldFocusSearchOnKeydown } from "./shortcuts";
 
 export const VIEW_TYPE_RECIPIO = "recipio-cookbook-view";
 
@@ -65,6 +66,7 @@ export class CookbookView extends ItemView {
 	private unsubscribeIndex: (() => void) | null = null;
 	private markdownComponent: Component | null = null;
 	private searchDebounceTimer: number | null = null;
+	private focusTimer: number | null = null;
 	private scrollerEl: HTMLElement | null = null;
 	private listBodyEl: HTMLElement | null = null;
 	private countBadgeEl: HTMLElement | null = null;
@@ -111,7 +113,15 @@ export class CookbookView extends ItemView {
 			(ev: KeyboardEvent) => this.handleDocumentKeydown(ev),
 			{ capture: true }
 		);
+		this.registerEvent(
+			this.app.workspace.on("active-leaf-change", (leaf) => {
+				if (leaf === this.leaf && this.mode === "overview") {
+					this.scheduleFocusSearch();
+				}
+			})
+		);
 		this.render();
+		this.scheduleFocusSearch();
 	}
 
 	async onClose(): Promise<void> {
@@ -123,8 +133,41 @@ export class CookbookView extends ItemView {
 			window.clearTimeout(this.searchDebounceTimer);
 			this.searchDebounceTimer = null;
 		}
+		if (this.focusTimer !== null) {
+			window.clearTimeout(this.focusTimer);
+			this.focusTimer = null;
+		}
 		this.unloadMarkdownComponent();
 		this.searchInputEl = null;
+	}
+
+	focusSearch(options?: { select?: boolean; caret?: [number, number] | null }): void {
+		if (!this.searchInputEl || !this.searchInputEl.isConnected) return;
+		const doc = this.contentEl.ownerDocument;
+		const allowed = shouldAutoFocusSearch({
+			mode: this.mode,
+			isMobile: Platform.isMobile,
+			isActiveView: this.app.workspace.getActiveViewOfType(CookbookView) === this,
+			hasOpenModal: doc.querySelector(".modal-container") !== null,
+		});
+		if (!allowed) return;
+
+		this.searchInputEl.focus({ preventScroll: true });
+		if (options?.caret) {
+			this.searchInputEl.setSelectionRange(options.caret[0], options.caret[1]);
+		} else if (options?.select) {
+			this.searchInputEl.select();
+		}
+	}
+
+	scheduleFocusSearch(options?: { select?: boolean; caret?: [number, number] | null }): void {
+		if (this.focusTimer !== null) {
+			window.clearTimeout(this.focusTimer);
+		}
+		this.focusTimer = window.setTimeout(() => {
+			this.focusTimer = null;
+			this.focusSearch(options);
+		}, 30);
 	}
 
 	private isEditableElement(target: EventTarget | null): boolean {
@@ -182,13 +225,31 @@ export class CookbookView extends ItemView {
 		this.mode = "overview";
 		this.activeRecipePath = null;
 		this.render();
+		this.scheduleFocusSearch();
 	}
 
 	refresh(): void {
+		const doc = this.contentEl.ownerDocument;
+		const wasSearchFocused =
+			this.searchInputEl !== null && doc.activeElement === this.searchInputEl;
+		const caret: [number, number] | null =
+			wasSearchFocused && this.searchInputEl
+				? [
+						this.searchInputEl.selectionStart ?? this.filter.query.length,
+						this.searchInputEl.selectionEnd ?? this.filter.query.length,
+					]
+				: null;
+
 		if (this.mode === "overview" && this.scrollerEl) {
 			this.savedScrollTop = this.scrollerEl.scrollTop;
 		}
 		this.render();
+
+		if (wasSearchFocused) {
+			this.focusSearch({ caret });
+		} else if (this.mode === "overview" && doc.activeElement === doc.body) {
+			this.scheduleFocusSearch();
+		}
 	}
 
 	private unloadMarkdownComponent(): void {
