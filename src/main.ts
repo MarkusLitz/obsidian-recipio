@@ -82,6 +82,7 @@ export default class RecipioPlugin extends Plugin {
 				active: true,
 			});
 		}
+		this.app.workspace.setActiveLeaf(leaf, { focus: true });
 		await this.app.workspace.revealLeaf(leaf);
 		const view = leaf.view as CookbookView;
 		view.scheduleFocusSearch();

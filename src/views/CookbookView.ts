@@ -66,7 +66,7 @@ export class CookbookView extends ItemView {
 	private unsubscribeIndex: (() => void) | null = null;
 	private markdownComponent: Component | null = null;
 	private searchDebounceTimer: number | null = null;
-	private focusTimer: number | null = null;
+	private focusTimers: number[] = [];
 	private scrollerEl: HTMLElement | null = null;
 	private listBodyEl: HTMLElement | null = null;
 	private countBadgeEl: HTMLElement | null = null;
@@ -113,6 +113,9 @@ export class CookbookView extends ItemView {
 			(ev: KeyboardEvent) => this.handleDocumentKeydown(ev),
 			{ capture: true }
 		);
+		this.registerDomEvent(this.contentEl, "pointerdown", () => {
+			this.clearFocusTimers();
+		});
 		this.registerEvent(
 			this.app.workspace.on("active-leaf-change", (leaf) => {
 				if (leaf === this.leaf && this.mode === "overview") {
@@ -133,12 +136,29 @@ export class CookbookView extends ItemView {
 			window.clearTimeout(this.searchDebounceTimer);
 			this.searchDebounceTimer = null;
 		}
-		if (this.focusTimer !== null) {
-			window.clearTimeout(this.focusTimer);
-			this.focusTimer = null;
-		}
+		this.clearFocusTimers();
 		this.unloadMarkdownComponent();
 		this.searchInputEl = null;
+	}
+
+	private clearFocusTimers(): void {
+		for (const timerId of this.focusTimers) {
+			window.clearTimeout(timerId);
+		}
+		this.focusTimers = [];
+	}
+
+	private isViewActive(): boolean {
+		if (this.app.workspace.getActiveViewOfType(CookbookView) === this) {
+			return true;
+		}
+		if (this.app.workspace.getMostRecentLeaf() === this.leaf) {
+			return true;
+		}
+		return (
+			this.leaf.view === this &&
+			this.containerEl.closest(".workspace-leaf.mod-active") !== null
+		);
 	}
 
 	focusSearch(options?: { select?: boolean; caret?: [number, number] | null }): void {
@@ -147,7 +167,7 @@ export class CookbookView extends ItemView {
 		const allowed = shouldAutoFocusSearch({
 			mode: this.mode,
 			isMobile: Platform.isMobile,
-			isActiveView: this.app.workspace.getActiveViewOfType(CookbookView) === this,
+			isActiveView: this.isViewActive(),
 			hasOpenModal: doc.querySelector(".modal-container") !== null,
 		});
 		if (!allowed) return;
@@ -161,13 +181,23 @@ export class CookbookView extends ItemView {
 	}
 
 	scheduleFocusSearch(options?: { select?: boolean; caret?: [number, number] | null }): void {
-		if (this.focusTimer !== null) {
-			window.clearTimeout(this.focusTimer);
+		this.clearFocusTimers();
+		this.focusSearch(options);
+
+		const delays = [40, 120, 260];
+		for (const delay of delays) {
+			const timerId = window.setTimeout(() => {
+				this.focusTimers = this.focusTimers.filter((id) => id !== timerId);
+				if (
+					this.searchInputEl &&
+					this.contentEl.ownerDocument.activeElement === this.searchInputEl
+				) {
+					return;
+				}
+				this.focusSearch(options);
+			}, delay);
+			this.focusTimers.push(timerId);
 		}
-		this.focusTimer = window.setTimeout(() => {
-			this.focusTimer = null;
-			this.focusSearch(options);
-		}, 30);
 	}
 
 	private isEditableElement(target: EventTarget | null): boolean {
@@ -193,7 +223,7 @@ export class CookbookView extends ItemView {
 			metaKey: ev.metaKey,
 			altKey: ev.altKey,
 			mode: this.mode,
-			isActiveView: this.app.workspace.getActiveViewOfType(CookbookView) === this,
+			isActiveView: this.isViewActive(),
 			hasOpenModal: doc.querySelector(".modal-container") !== null,
 			isEditableTarget: this.isEditableElement(target),
 			isTargetInsideViewOrBody: isInsideOrBody,
@@ -210,6 +240,7 @@ export class CookbookView extends ItemView {
 	}
 
 	openRecipeDetail(filePath: string): void {
+		this.clearFocusTimers();
 		if (this.mode === "overview" && this.scrollerEl) {
 			this.savedScrollTop = this.scrollerEl.scrollTop;
 		}
@@ -247,7 +278,11 @@ export class CookbookView extends ItemView {
 
 		if (wasSearchFocused) {
 			this.focusSearch({ caret });
-		} else if (this.mode === "overview" && doc.activeElement === doc.body) {
+		} else if (
+			this.mode === "overview" &&
+			this.isViewActive() &&
+			!this.isEditableElement(doc.activeElement)
+		) {
 			this.scheduleFocusSearch();
 		}
 	}
